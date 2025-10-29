@@ -2,6 +2,8 @@ version: '3.9' # Updated version
 
 services:
   statistics-app:
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
     ### Option 1 : Use directly build but slow
 #    image: gradle:8.11.1-jdk17
 #    container_name: statistics-app
@@ -28,6 +30,8 @@ services:
           cpus: '0.5'
           memory: 512M
   board-app:
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
     ### Option 1 : Use directly build but slow
 #    image: gradle:8.11.1-jdk17
 #    container_name: board-app
@@ -112,6 +116,28 @@ services:
         reservations:
           cpus: '0.5'
           memory: 512M
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    networks:
+      - traffic-network
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=pw123
+    volumes:
+      - grafana_data:/var/lib/grafana
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1024M
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
   ## mariadb
   traffic-db:
     image: mariadb:latest
